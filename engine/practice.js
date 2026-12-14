@@ -58,18 +58,25 @@ export function initPractice(){
   if(!panel) return;
   const metroButton=byId('practice-metro-button'), timerButton=byId('practice-timer-button');
   const metroPanel=byId('practice-metro'), timerPanel=byId('practice-timer');
-  let selected=null;
-  function open(which){
-    selected=selected===which?null:which;
+  const extraButton=byId('practice-extra-button');
+  const sections={metro:metroPanel,timer:timerPanel,tuner:byId('practice-tuner'),trainer:byId('practice-trainer')};
+  let selected=null, lastExtra='tuner';
+  function open(which, toggle=true){
+    selected=toggle&&selected===which?null:which;
+    if(selected==='tuner'||selected==='trainer')lastExtra=selected;
     panel.hidden=!selected;
-    metroPanel.hidden=selected!=='metro';
-    timerPanel.hidden=selected!=='timer';
+    for(const [name,section] of Object.entries(sections))if(section)section.hidden=selected!==name;
     metroButton.setAttribute('aria-expanded',String(selected==='metro'));
     timerButton.setAttribute('aria-expanded',String(selected==='timer'));
+    if(extraButton)extraButton.setAttribute('aria-expanded',String(selected==='tuner'||selected==='trainer'));
+    document.querySelectorAll('[data-practice-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.practiceTab===selected)));
     if(selected==='timer')renderClock(true);
+    document.dispatchEvent(new CustomEvent('guitar:practice-panel',{detail:selected}));
   }
   metroButton.addEventListener('click',()=>open('metro'));
   timerButton.addEventListener('click',()=>open('timer'));
+  if(extraButton)extraButton.addEventListener('click',()=>open(lastExtra));
+  document.querySelectorAll('[data-practice-tab]').forEach(button=>button.addEventListener('click',()=>open(button.dataset.practiceTab,false)));
   byId('practice-close').addEventListener('click',()=>{if(selected)open(selected);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected)open(selected);});
 
@@ -185,6 +192,7 @@ export function initPractice(){
   }
   async function start(){
     if(running||pending){stop();return;}
+    document.dispatchEvent(new CustomEvent('guitar:audio-exclusive',{detail:'metro'}));
     pending=true;const token=++sequence;renderMetro();
     try{
       ctx=ensureAudio();if(!ctx)throw Error('Web Audio unavailable');
@@ -218,6 +226,7 @@ export function initPractice(){
     if(document.hidden&&(running||pending))stop('Остановлен при уходе со страницы.');
     if(!document.hidden)renderClock(true);
   });
+  document.addEventListener('guitar:audio-exclusive',e=>{if(e.detail!=='metro'&&(running||pending))stop();});
   renderMetro();
 }
 if(typeof document!=='undefined')initPractice();
