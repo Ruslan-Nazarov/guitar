@@ -1,6 +1,6 @@
 {
   "title": "Гитара — интерактивный учебник",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "sections": [
     {
       "id": "section-01",
@@ -8,7 +8,9 @@
       "kicker": "Глава 1 · Раздел 1",
       "md": "content/01-section.md",
       "json": "content/01-section.json",
-      "status": "ready"
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
     },
     {
       "id": "section-02",
@@ -16,7 +18,9 @@
       "kicker": "Глава 1 · Раздел 2",
       "md": "content/02-section.md",
       "json": "content/02-section.json",
-      "status": "ready"
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
     },
     {
       "id": "section-03",
@@ -24,7 +28,10 @@
       "kicker": "Глава 1 · Раздел 3",
       "md": "content/03-section.md",
       "json": "content/03-section.json",
-      "status": "ready"
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
     }
-  ]
+  ],
+  "updatedAt": "2026-12-15"
 }
