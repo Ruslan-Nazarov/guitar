@@ -50,10 +50,27 @@ function toggleTheme() {
   saveTheme(next);
 }
 
-function setSidebarOpen(open) {
+const wideLayout = window.matchMedia('(min-width: 1024px) and (orientation: landscape)');
+const shell = document.getElementById('app-shell');
+let dockedOpen = true;
+try { dockedOpen = localStorage.getItem('guitar_toc_docked') !== 'closed'; } catch {}
+
+function setSidebarOpen(open, remember = true) {
+  if (wideLayout.matches && remember) {
+    dockedOpen = open;
+    try { localStorage.setItem('guitar_toc_docked', open ? 'open' : 'closed'); } catch {}
+  }
+  shell.classList.toggle('toc-collapsed', wideLayout.matches && !open);
   el.sidebar.classList.toggle('is-open', open);
-  el.sidebarBackdrop.hidden = !open;
-  el.tocToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+  el.sidebarBackdrop.hidden = wideLayout.matches || !open;
+  el.sidebar.inert = !open;
+  el.tocToggle.setAttribute('aria-expanded', String(open));
+}
+function closeOverlayToc() {
+  if (!wideLayout.matches) setSidebarOpen(false);
+}
+function resetTocLayout() {
+  setSidebarOpen(wideLayout.matches && dockedOpen, false);
 }
 
 function updateOnlineBadge() {
@@ -111,7 +128,7 @@ function renderToc() {
     btn.innerHTML = `<span class="toc-num">${String(idx + 1).padStart(2, '0')}</span><span>${sec.title}</span>${sec.status === 'awaiting-source' ? '<span class="toc-badge">ожидает</span>' : ''}`;
     btn.addEventListener('click', () => {
       openSection(sec.id, { scrollToTop: true });
-      setSidebarOpen(false);
+      closeOverlayToc();
     });
     wrap.appendChild(btn);
 
@@ -130,7 +147,7 @@ function renderToc() {
             e.preventDefault();
             const target = document.getElementById(h.id);
             if (target) target.scrollIntoView({ behavior: 'smooth' });
-            setSidebarOpen(false);
+            closeOverlayToc();
           });
           li.appendChild(a);
           ul.appendChild(li);
@@ -270,6 +287,9 @@ async function init() {
   updateOnlineBadge();
   registerServiceWorker();
 
+  resetTocLayout();
+  if (wideLayout.addEventListener) wideLayout.addEventListener('change', resetTocLayout);
+  else if (wideLayout.addListener) wideLayout.addListener(resetTocLayout);
   el.tocToggle.addEventListener('click', () => setSidebarOpen(!el.sidebar.classList.contains('is-open')));
   el.sidebarClose.addEventListener('click', () => setSidebarOpen(false));
   el.sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
