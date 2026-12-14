@@ -13,6 +13,7 @@ const APP_SHELL = [
   './engine/models.js',
   './engine/storage.js',
   './engine/practice.js',
+  './engine/extra-practice.js',
   './content/manifest.json'
 ];
 
