@@ -34,6 +34,13 @@
       </div>
       <div class="topbar-center" id="topbar-section-title"></div>
       <div class="topbar-right">
+        <div class="practice-tools" aria-label="Инструменты занятия">
+          <div class="practice-metro-group">
+            <button type="button" class="icon-btn" id="practice-metro-quick" aria-label="Запустить метроном" title="Старт / стоп метронома">▶</button>
+            <button type="button" class="pill-btn" id="practice-metro-button" aria-label="Настройки метронома" aria-controls="practice-panel" aria-expanded="false"><span id="practice-bpm-label">60 BPM</span></button>
+          </div>
+          <button type="button" class="pill-btn" id="practice-timer-button" aria-label="Таймер занятия" aria-controls="practice-panel" aria-expanded="false"><svg class="practice-timer-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M10 2h4M12 13V8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="practice-timer-label">00:00</span></button>
+        </div>
         <span class="status-pill" id="offline-status" title="Состояние автономного режима">Онлайн</span>
         <button type="button" class="pill-btn" id="cache-all-btn" title="Сохранить все разделы для работы без сети">
           Офлайн
@@ -46,6 +53,50 @@
         </button>
       </div>
     </header>
+
+    <aside class="practice-panel" id="practice-panel" aria-label="Инструменты занятия" hidden>
+      <div class="practice-panel-header">
+        <strong>Практика</strong>
+        <button type="button" class="icon-btn" id="practice-close" aria-label="Свернуть инструменты" title="Свернуть">×</button>
+      </div>
+      <section id="practice-metro" hidden>
+        <h2>Метроном</h2>
+        <label for="practice-bpm">Темп, BPM (долей в минуту)</label>
+        <div class="practice-bpm-row">
+          <button type="button" class="pill-btn" id="practice-bpm-minus" aria-label="Уменьшить темп">−</button>
+          <input type="number" id="practice-bpm" min="30" max="240" step="1" value="60" inputmode="numeric">
+          <button type="button" class="pill-btn" id="practice-bpm-plus" aria-label="Увеличить темп">+</button>
+        </div>
+        <div class="practice-beat-dots" id="practice-beat-dots" aria-hidden="true"></div>
+        <div class="practice-settings">
+          <div><label for="practice-beats">Долей в группе</label><select id="practice-beats"><option value="1">Без акцента</option><option value="2">2</option><option value="3">3</option><option value="4" selected>4</option><option value="6">6</option></select></div>
+          <div><label for="practice-subdiv">Щелчков на долю</label><select id="practice-subdiv"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div>
+        </div>
+        <label for="practice-volume">Громкость щелчка</label>
+        <div class="practice-volume"><input id="practice-volume" type="range" min="0" max="100" value="50"><output id="practice-volume-label">50%</output></div>
+        <div class="practice-actions">
+          <button type="button" class="pill-btn practice-main-action" id="practice-metro-start">Старт</button>
+          <button type="button" class="pill-btn" id="practice-tap">Задать темп касаниями</button>
+        </div>
+        <div class="practice-status" id="practice-metro-state" role="status">Остановлен</div>
+        <p class="practice-note">Можно свернуть панель и продолжить чтение. При уходе со страницы звук останавливается. Учебные метрономы внутри текста работают отдельно; не запускайте оба одновременно.</p>
+      </section>
+      <section id="practice-timer" hidden>
+        <h2>Таймер занятия</h2>
+        <div class="practice-clock" id="practice-time">00:00</div>
+        <div class="practice-status" id="practice-timer-state" role="status">Готов к началу</div>
+        <div class="practice-actions">
+          <button type="button" class="pill-btn practice-main-action" id="practice-timer-start">Начать занятие</button>
+          <button type="button" class="pill-btn" id="practice-timer-finish" disabled>Завершить</button>
+        </div>
+        <p class="practice-note">Считается активное время между началом и паузой. При закрытии страницы время продолжает идти до паузы или завершения. Никаких обязательных целей по времени.</p>
+        <h3><label for="practice-report">Отчёт для журнала ChatGPT</label></h3>
+        <textarea class="practice-report" id="practice-report" readonly rows="5" placeholder="Результат появится после начала занятия."></textarea>
+        <button type="button" class="pill-btn" id="practice-report-copy" disabled>Скопировать отчёт</button>
+        <div class="practice-status" id="practice-copy-status" role="status"></div>
+        <p class="practice-note">Данные хранятся только в этом браузере и никуда автоматически не отправляются.</p>
+      </section>
+    </aside>
 
     <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
@@ -76,5 +127,6 @@
   </div>
 
   <script type="module" src="engine/app.js"></script>
+  <script type="module" src="engine/practice.js"></script>
 </body>
 </html>
