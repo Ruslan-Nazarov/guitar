@@ -201,6 +201,17 @@ async function openSection(sectionId, opts = {}) {
 
     const kicker = section.kicker || sectionData.kicker || `Раздел ${idx + 1}`;
     el.chapterContent.innerHTML = `<div class="chapter-kicker">${kicker}</div>${parsed.html}`;
+    if (Number.isInteger(section.revision) && section.revision > 0 && /^\d{4}-\d{2}-\d{2}$/.test(section.updatedAt || '')) {
+      const [year, month, day] = section.updatedAt.split('-');
+      const meta = document.createElement('p');
+      meta.className = 'chapter-revision';
+      meta.append(document.createTextNode(`Рабочая редакция ${section.revision} · Обновлено: `));
+      const time = document.createElement('time');
+      time.dateTime = section.updatedAt;
+      time.textContent = `${day}.${month}.${year}`;
+      meta.append(time);
+      el.chapterContent.querySelector('.chapter-kicker').after(meta);
+    }
     state.cleanupModels = mountModels(el.chapterContent, parsed.models);
 
     renderToc();
@@ -277,7 +288,7 @@ async function init() {
     }, 120);
   }, { passive: true });
 
-  const res = await fetch('content/manifest.json');
+  const res = await fetch('content/manifest.json', { cache: 'no-cache' });
   state.manifest = await res.json();
 
   const hashId = decodeURIComponent(location.hash.replace(/^#/, ''));
