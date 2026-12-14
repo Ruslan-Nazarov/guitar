@@ -24,7 +24,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k.startsWith('guitar-textbook-') && k !== CACHE_NAME).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
@@ -36,19 +36,21 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(req).then((cached) => {
-      const networkFetch = fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
-          }
-          return res;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
-  );
+  // Revalidate online so a newly published revision is not hidden by a cached copy.
+  // The existing cache remains available when reading offline.
+  if (!url.href.startsWith(self.registration.scope)) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      const res = await fetch(req, { cache: 'no-cache' });
+      if (res.ok) {
+        try { await cache.put(req, res.clone()); } catch { /* Storage unavailable */ }
+        return res;
+      }
+      if (res.status < 500) return res;
+      return (await cache.match(req)) || res;
+    } catch {
+      return (await cache.match(req)) || new Response('Offline', { status: 503 });
+    }
+  })());
 });
