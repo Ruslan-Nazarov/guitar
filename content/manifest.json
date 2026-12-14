@@ -1,0 +1,38 @@
+{
+  "title": "Гитара — интерактивный учебник",
+  "version": "1.0.0",
+  "sections": [
+    {
+      "id": "engine-guide",
+      "title": "Движок и интерактивные модели",
+      "kicker": "Технический стенд",
+      "md": "content/00-engine-guide.md",
+      "json": "content/00-engine-guide.json",
+      "status": "ready"
+    },
+    {
+      "id": "section-01",
+      "title": "Раздел 1 (ожидает исходный текст)",
+      "kicker": "Раздел 1",
+      "md": "content/01-section.md",
+      "json": "content/01-section.json",
+      "status": "awaiting-source"
+    },
+    {
+      "id": "section-02",
+      "title": "Раздел 2 (ожидает исходный текст)",
+      "kicker": "Раздел 2",
+      "md": "content/02-section.md",
+      "json": "content/02-section.json",
+      "status": "awaiting-source"
+    },
+    {
+      "id": "section-03",
+      "title": "Раздел 3 (ожидает исходный текст)",
+      "kicker": "Раздел 3",
+      "md": "content/03-section.md",
+      "json": "content/03-section.json",
+      "status": "awaiting-source"
+    }
+  ]
+}

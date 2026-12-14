@@ -1,0 +1,19 @@
+{
+  "name": "Гитара — интерактивный учебник",
+  "short_name": "Гитара",
+  "description": "Интерактивный учебник по гитаре, акустике и теории звука",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f4ee",
+  "theme_color": "#18222f",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,35 +1,21 @@
-# Papanda Guitar
+# Гитара — интерактивный учебник
 
-**Experimental source release** · Ruslan Nazarov
+Лёгкий автономный веб-учебник по гитаре, акустике и теории звука на чистых HTML, CSS и JavaScript (без внешних библиотек, CDN и API).
 
-Practice a short original exercise, check a pitch and save an observation in a local journal.
+## Возможности
 
-## Architecture
+- **Движок контента**: Markdown, JSON-пресеты, программный SVG и математические формулы (LaTeX-подмножество).
+- **9 интерактивных моделей**: гриф, колебания струны, звуковые волны, гармоники, спектры, интервалы, аккорды, ритм и метроном.
+- **Синтез звука**: встроенный Web Audio API (алгоритм Карплуса — Стронга, аддитивный синтез, FFT-анализатор, точный планировщик метронома).
+- **Интерфейс под iPad Safari**: портретная и альбомная ориентация, safe-area отступы, сенсорные элементы управления, светлая и тёмная темы.
+- **Автономность**: загрузка разделов по требованию, сохранение позиции чтения в `localStorage` и офлайн-кэширование через Service Worker.
 
-The browser runs pitch analysis and stores sessions in IndexedDB. A Node server provides pairing. Android has a separate application ID.
+## Добавление разделов
 
-## Author contribution
+Формат `.md` и `.json` описан в [CONTENT_FORMAT.md](CONTENT_FORMAT.md).
 
-Ruslan Nazarov set the practice-first teaching method and immediate feedback requirements. AI tools assisted with implementation, review and documentation.
+## Проверка и тесты
 
-## Build and run
-
-Run npm start with Node 22+. Use scripts/build.ps1 -Platform Android -AndroidSdk `<path>` for Android. The lesson uses an original replacement exercise with the original data model.
-
-## Provider configuration
-
-Local microphone and pairing require no external key.
-
-## Verification
-
-All eight Node tests passed, including the local HTTP server and pairing relay. Run `npm test`.
-
-## Limitations
-
-Microphone quality, physical devices and Android packaging remain unverified. Only pair devices on a trusted network.
-
-## Rights
-
-© 2026 Ruslan Nazarov. [All Rights Reserved](LICENSE). Third-party and previously licensed components retain their terms.
-
-The included exercise replaces the earlier song lesson. No commercial track or recording is included.
+```bash
+node --test tests/engine.test.mjs
+```
