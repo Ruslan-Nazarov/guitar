@@ -1,6 +1,6 @@
 {
   "title": "Гитара — интерактивный учебник",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "sections": [
     {
       "id": "section-01",
@@ -28,6 +28,87 @@
       "kicker": "Глава 1 · Раздел 3",
       "md": "content/03-section.md",
       "json": "content/03-section.json",
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "section-04",
+      "title": "Управление высотой: длина, частота, лады",
+      "kicker": "Глава 1 · Раздел 4",
+      "md": "content/04-section.md",
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "section-05",
+      "title": "Отношения высот: октава, полутон, интервалы",
+      "kicker": "Глава 1 · Раздел 5",
+      "md": "content/05-section.md",
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "section-06",
+      "title": "Организация звуков во времени",
+      "kicker": "Глава 1 · Раздел 6",
+      "md": "content/06-section.md",
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "section-07",
+      "title": "Совместное звучание",
+      "kicker": "Глава 1 · Раздел 7",
+      "md": "content/07-section.md",
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "section-08",
+      "title": "Трезвучие, мажор и минор",
+      "kicker": "Глава 1 · Раздел 8",
+      "md": "content/08-section.md",
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "section-09",
+      "title": "Постановка Am и координация пальцев",
+      "kicker": "Глава 1 · Раздел 9",
+      "md": "content/09-section.md",
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "section-10",
+      "title": "Перебор и бой",
+      "kicker": "Глава 1 · Раздел 10",
+      "md": "content/10-section.md",
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "section-11",
+      "title": "Движение аккордов",
+      "kicker": "Глава 1 · Раздел 11",
+      "md": "content/11-section.md",
+      "status": "ready",
+      "revision": 1,
+      "updatedAt": "2026-12-15"
+    },
+    {
+      "id": "section-12",
+      "title": "Возвращение к песне «Что такое осень»",
+      "kicker": "Глава 1 · Раздел 12",
+      "md": "content/12-section.md",
       "status": "ready",
       "revision": 1,
       "updatedAt": "2026-12-15"
