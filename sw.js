@@ -12,6 +12,7 @@ const APP_SHELL = [
   './engine/math.js',
   './engine/models.js',
   './engine/storage.js',
+  './engine/practice.js',
   './content/manifest.json'
 ];
 
