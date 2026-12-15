@@ -45,7 +45,7 @@ function readGroup(src, pos) {
 }
 
 export function renderMathTex(tex) {
-  const src = String(tex || '').trim();
+  const src = String(tex || '').trim().replace(/\\\\(?=[a-zA-Z])/g,'\\');
   let out = '';
   let i = 0;
 
@@ -55,7 +55,7 @@ export function renderMathTex(tex) {
     if (ch === '\\') {
       const cmdMatch = src.slice(i + 1).match(/^[a-zA-Z]+/);
       if (!cmdMatch) {
-        out += escapeHtml(src[i + 1] || '');
+        const next=src[i+1]||'';out += /[,;:! ]/.test(next) ? (next==='!'?'':'&thinsp;') : escapeHtml(next);
         i += 2;
         continue;
       }
