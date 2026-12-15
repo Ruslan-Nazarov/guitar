@@ -1,4 +1,4 @@
-const CACHE_NAME = 'guitar-textbook-v1';
+const CACHE_NAME = 'guitar-textbook-v2-20261215';
 
 const APP_SHELL = [
   './',
@@ -9,6 +9,7 @@ const APP_SHELL = [
   './engine/app.js',
   './engine/audio.js',
   './engine/markdown.js',
+  './engine/glossary.js',
   './engine/math.js',
   './engine/models.js',
   './engine/storage.js',
