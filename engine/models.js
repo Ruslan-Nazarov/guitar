@@ -900,9 +900,53 @@ function mountMetronome(container, cfg = {}) {
   return () => stop();
 }
 
+
+/* One physical string, two mathematical components; no audio. */
+function mountWaveComposition(container,cfg={}) {
+  const {stage,controls,readout}=createCard(container,'Как складываются движения','Двигайте ползунок: внизу всегда одна результирующая струна. Звук не синтезируется.');
+  const svg=svgEl('svg',{viewBox:'0 0 500 294',role:'img','aria-label':'Два вклада в движение струны и их сумма'});
+  const bases=[66,155,244], left=28, right=472, w=right-left, scale=18;
+  const labels=['Вклад 1','Вклад 2','Реальное положение струны'];
+  const colors=['var(--accent)','var(--accent-2)','var(--text)'];
+  const paths=[], dots=[];
+  for(let i=0;i<3;i++){
+    svg.append(svgEl('text',{x:left,y:bases[i]-41,fill:'currentColor','font-size':14,'font-weight':i===2?700:400},labels[i]));
+    svg.append(svgEl('line',{x1:left,y1:bases[i],x2:right,y2:bases[i],stroke:'var(--text-muted)','stroke-dasharray':'4 4',opacity:.6}));
+    const p=svgEl('path',{fill:'none',stroke:colors[i],'stroke-width':i===2?3.5:2.5});
+    const dot=svgEl('circle',{r:4,fill:colors[i]});svg.append(p,dot);paths.push(p);dots.push(dot);
+  }
+  const marker=svgEl('line',{x1:left+w*.35,y1:38,x2:left+w*.35,y2:278,stroke:'var(--text-muted)','stroke-dasharray':'3 4',opacity:.5});svg.insertBefore(marker,paths[0]);
+  for(const x of [left,right])svg.append(svgEl('circle',{cx:x,cy:bases[2],r:4,fill:'currentColor'}));
+  stage.append(svg);
+  const select=el('select',{'aria-label':'Что складываем'});
+  select.append(el('option',{value:'meeting'},'Две встречные волны'),el('option',{value:'harmonics'},'Две формы колебания'));
+  const slider=el('input',{type:'range',min:0,max:360,value:0,step:1,'aria-label':'Момент движения'});
+  const group=el('div',{class:'control-group'});group.append(el('label',{},'Момент движения'),slider);
+  const play=el('button',{type:'button',class:'pill-btn'},'Движение');
+  controls.append(select,group,play);
+  let raf=0,start=0;
+  function values(x,t){return select.value==='meeting'?[Math.sin(Math.PI*x-t),Math.sin(Math.PI*x+t)]:[Math.sin(Math.PI*x)*Math.cos(t),.55*Math.sin(2*Math.PI*x)*Math.cos(2*t)];}
+  function draw(){
+    const t=Number(slider.value)*Math.PI/180;
+    for(let j=0;j<3;j++){
+      let d='';for(let i=0;i<=100;i++){const x=i/100,[a,b]=values(x,t),v=j===0?a:j===1?b:a+b;d+=(i?'L':'M')+(left+x*w).toFixed(1)+','+(bases[j]-v*scale).toFixed(1)+' ';}
+      paths[j].setAttribute('d',d);const [a,b]=values(.35,t),v=j===0?a:j===1?b:a+b;
+      dots[j].setAttribute('cx',left+w*.35);dots[j].setAttribute('cy',bases[j]-v*scale);
+    }
+    const [a,b]=values(.35,t),fmt=v=>(v>=0?'+':'')+(Math.abs(v)<.005?0:v).toFixed(2).replace('.',',');
+    readout.textContent='В отмеченной точке: '+fmt(a)+' + ('+fmt(b)+') = '+fmt(a+b)+' (условные единицы отклонения; вверх — плюс).';
+  }
+  function stop(){if(raf)cancelAnimationFrame(raf);raf=0;play.textContent='Движение';}
+  function frame(now){slider.value=String(((now-start)/20)%360);draw();raf=requestAnimationFrame(frame);}
+  play.addEventListener('click',()=>{if(raf)stop();else{start=performance.now()-Number(slider.value)*20;play.textContent='Пауза';raf=requestAnimationFrame(frame);}});
+  slider.addEventListener('input',()=>{stop();draw();});select.addEventListener('change',()=>{stop();draw();});draw();
+  return stop;
+}
+
 const REGISTRY = {
   fretboard: mountFretboard,
   'string-vibration': mountStringVibration,
+  'wave-composition': mountWaveComposition,
   'sound-waves': mountSoundWaves,
   harmonics: mountHarmonics,
   spectrum: mountSpectrum,
