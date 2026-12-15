@@ -1,5 +1,10 @@
 // Common contextual glossary. Text nodes only; never change SVG, code, links or controls.
 const entries=[
+["лад(?:а|у|ом|е|ы|ов|ам|ами|ах)?","Лад","Участок грифа между соседними порожками; при прижатии струна опирается на порожек со стороны корпуса."],
+["щип(?:ок|ка|ку|ком|ке|ки|ков|ками|ках)","Щипок","Отведение струны пальцем с последующим освобождением."],
+["пучност\\p{L}*","Пучность","Место стоячей волны с наибольшим размахом колебания."],
+["натяжени\\p{L}*","Натяжение","Сила, с которой натянута струна; помогает возвращать отклонённую струну к исходному положению."],
+["звукоряд\\p{L}*","Звукоряд","Звуки, расположенные по высоте в выбранном порядке."],
 ["равномерн\\p{L}* темперац\\p{L}*","Равномерная темперация","Способ распределить октаву на 12 равных по отношению частот шагов. На гитаре соседний лад повышает звук на один такой шаг."],
 ["ладов\\p{L}* порож\\p{L}*","Ладовый порожек","Металлическая поперечная планка грифа. Прижатая струна опирается на неё, а звучит участок до подставки."],
 ["основн\\p{L}* форм\\p{L}* колебани\\p{L}*","Основная форма колебания","Простейшая форма с неподвижными концами, без внутренних узлов. Середина движется сильнее всего; частота самая низкая."],
@@ -57,7 +62,7 @@ const entries=[
 ["тоник\\p{L}*","Тоника","Звук или аккорд, выполняющий роль устойчивого центра тональности."],
 ["доминант\\p{L}*","Доминанта","В тональной гармонии функция, обычно создающая ожидание возвращения к тонике."]
 ];
-const re=new RegExp("(?<![\\p{L}\\p{N}-])(?:"+entries.map(x=>"("+x[0]+")").join("|")+")(?![\\p{L}\\p{N}-])","giu");
+const re=new RegExp("(?<![\\p{L}\\p{N}])(?:"+entries.map(x=>"("+x[0]+")").join("|")+")(?![\\p{L}\\p{N}])","giu");
 let popup,active,closeTimer;
 function closePopup(){if(active)active.setAttribute("aria-expanded","false");active=null;if(popup)popup.hidden=true;clearTimeout(closeTimer);}
 function showPopup(button,entry){
@@ -74,8 +79,8 @@ if(typeof document!=="undefined"){
 }
 export function enhanceReading(root){
  closePopup();
- for(const p of root.querySelectorAll("p")){if(/^(?:Источники?|Справочный источник|Справочник)(?:[ :]|$)/u.test(p.textContent.trim())){const d=document.createElement("details");d.className="source-fold";const s=document.createElement("summary");s.textContent="Источники и научное обоснование";p.before(d);d.append(s,p);}}
+ for(const p of root.querySelectorAll("p")){if(/^(?:Источники?|Справочный источник|Справочник|Углубление)(?:[ :]|$)/u.test(p.textContent.trim())){const d=document.createElement("details");d.className="source-fold";const s=document.createElement("summary");s.textContent=p.textContent.startsWith("Углубление")?"Дополнительно: физика и расчёт":"Источники и научное обоснование";p.before(d);d.append(s,p);}}
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode(n){return n.parentElement?.closest("svg,code,pre,a,button,details,.math-inline,.math-display,.chapter-kicker,.chapter-revision,.model-mount")?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;}});
  const nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
- for(const n of nodes){const str=n.nodeValue;re.lastIndex=0;const matches=[...str.matchAll(re)];if(!matches.length)continue;let cursor=0;const f=document.createDocumentFragment();for(const m of matches){const i=m.slice(1).findIndex(x=>x!==undefined);if(i<0)continue;f.append(document.createTextNode(str.slice(cursor,m.index)));const b=document.createElement("button");b.type="button";b.className="term-help";b.textContent=m[0];b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls","term-popup");b.addEventListener("click",()=>active===b?closePopup():showPopup(b,entries[i]));b.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")showPopup(b,entries[i]);});b.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")closeTimer=setTimeout(closePopup,180);});f.append(b);cursor=m.index+m[0].length;}f.append(document.createTextNode(str.slice(cursor)));n.replaceWith(f);}
+ for(const n of nodes){const str=n.nodeValue;re.lastIndex=0;const matches=[...str.matchAll(re)];if(!matches.length)continue;let cursor=0;const f=document.createDocumentFragment();for(const m of matches){const i=m.slice(1).findIndex(x=>x!==undefined);if(i<0)continue;f.append(document.createTextNode(str.slice(cursor,m.index)));const b=document.createElement("button");b.type="button";b.className="term-help";b.textContent=m[0];b.setAttribute("aria-expanded","false");b.setAttribute("aria-controls","term-popup");b.addEventListener("click",e=>{if(active===b&&e.pointerType!=="mouse")closePopup();else showPopup(b,entries[i]);});b.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")showPopup(b,entries[i]);});b.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse")closeTimer=setTimeout(closePopup,180);});f.append(b);cursor=m.index+m[0].length;}f.append(document.createTextNode(str.slice(cursor)));n.replaceWith(f);}
 }
