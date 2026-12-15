@@ -1,12 +1,11 @@
 import { parseMarkdown } from './markdown.js';
 import { mountModels } from './models.js';
+import { enhanceReading } from './glossary.js';
 import {
-  isOfflineReady,
   loadReadingPosition,
   loadTheme,
   saveReadingPosition,
-  saveTheme,
-  setOfflineReady
+  saveTheme
 } from './storage.js';
 
 const el = {
@@ -20,8 +19,6 @@ const el = {
   topbarTitle: document.getElementById('topbar-section-title'),
   progressFill: document.getElementById('reader-progress-fill'),
   progressSummary: document.getElementById('progress-summary'),
-  offlineStatus: document.getElementById('offline-status'),
-  cacheAllBtn: document.getElementById('cache-all-btn'),
   themeToggle: document.getElementById('theme-toggle')
 };
 
@@ -73,20 +70,6 @@ function resetTocLayout() {
   setSidebarOpen(wideLayout.matches && dockedOpen, false);
 }
 
-function updateOnlineBadge() {
-  const online = navigator.onLine;
-  const cached = isOfflineReady();
-  el.offlineStatus.classList.remove('is-offline', 'is-cached');
-  if (!online) {
-    el.offlineStatus.textContent = cached ? 'Офлайн (готово)' : 'Нет сети';
-    el.offlineStatus.classList.add('is-offline');
-  } else if (cached) {
-    el.offlineStatus.textContent = 'Готово к офлайну';
-    el.offlineStatus.classList.add('is-cached');
-  } else {
-    el.offlineStatus.textContent = 'Онлайн';
-  }
-}
 
 async function fetchSection(section) {
   if (state.sectionCache.has(section.id)) {
@@ -229,6 +212,7 @@ async function openSection(sectionId, opts = {}) {
       meta.append(time);
       el.chapterContent.querySelector('.chapter-kicker').after(meta);
     }
+    enhanceReading(el.chapterContent);
     state.cleanupModels = mountModels(el.chapterContent, parsed.models);
 
     renderToc();
@@ -253,25 +237,6 @@ async function openSection(sectionId, opts = {}) {
   }
 }
 
-async function cacheAllSections() {
-  if (!state.manifest) return;
-  el.cacheAllBtn.disabled = true;
-  el.cacheAllBtn.textContent = 'Сохранение…';
-
-  try {
-    for (const sec of state.manifest.sections) {
-      await fetchSection(sec);
-    }
-    setOfflineReady(true);
-    el.cacheAllBtn.textContent = 'Сохранено';
-    el.cacheAllBtn.classList.add('is-active');
-    updateOnlineBadge();
-  } catch {
-    el.cacheAllBtn.textContent = 'Повторить';
-  } finally {
-    el.cacheAllBtn.disabled = false;
-  }
-}
 
 async function registerServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
@@ -284,7 +249,6 @@ async function registerServiceWorker() {
 
 async function init() {
   applyTheme(loadTheme());
-  updateOnlineBadge();
   registerServiceWorker();
 
   resetTocLayout();
@@ -294,10 +258,7 @@ async function init() {
   el.sidebarClose.addEventListener('click', () => setSidebarOpen(false));
   el.sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
   el.themeToggle.addEventListener('click', toggleTheme);
-  el.cacheAllBtn.addEventListener('click', cacheAllSections);
 
-  window.addEventListener('online', updateOnlineBadge);
-  window.addEventListener('offline', updateOnlineBadge);
 
   let scrollTimer = 0;
   window.addEventListener('scroll', () => {
