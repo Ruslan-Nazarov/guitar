@@ -1,6 +1,6 @@
 {
   "title": "Гитара — интерактивный учебник",
-  "version": "1.0.5",
+  "version": "1.1.0",
   "sections": [
     {
       "id": "section-01",
@@ -9,7 +9,7 @@
       "md": "content/01-section.md",
       "json": "content/01-section.json",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -19,7 +19,7 @@
       "md": "content/02-section.md",
       "json": "content/02-section.json",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -29,7 +29,7 @@
       "md": "content/03-section.md",
       "json": "content/03-section.json",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -38,7 +38,7 @@
       "kicker": "Глава 1 · Раздел 4",
       "md": "content/04-section.md",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -47,7 +47,7 @@
       "kicker": "Глава 1 · Раздел 5",
       "md": "content/05-section.md",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -56,7 +56,7 @@
       "kicker": "Глава 1 · Раздел 6",
       "md": "content/06-section.md",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -65,7 +65,7 @@
       "kicker": "Глава 1 · Раздел 7",
       "md": "content/07-section.md",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -74,7 +74,7 @@
       "kicker": "Глава 1 · Раздел 8",
       "md": "content/08-section.md",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -83,7 +83,7 @@
       "kicker": "Глава 1 · Раздел 9",
       "md": "content/09-section.md",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -92,7 +92,7 @@
       "kicker": "Глава 1 · Раздел 10",
       "md": "content/10-section.md",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -101,7 +101,7 @@
       "kicker": "Глава 1 · Раздел 11",
       "md": "content/11-section.md",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     },
     {
@@ -110,7 +110,7 @@
       "kicker": "Глава 1 · Раздел 12",
       "md": "content/12-section.md",
       "status": "ready",
-      "revision": 1,
+      "revision": 2,
       "updatedAt": "2026-12-15"
     }
   ],
