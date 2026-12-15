@@ -4,7 +4,7 @@ export function detectPitch(samples,sampleRate,minHz=55,maxHz=420){
   const data=new Float32Array(n);
   let mean=0;for(let i=0;i<n;i++){let sum=0;for(let j=0;j<stride;j++)sum+=samples[i*stride+j];data[i]=sum/stride;mean+=data[i];}mean/=n;
   let power=0;for(let i=0;i<n;i++){data[i]-=mean;power+=data[i]*data[i];}
-  const rms=Math.sqrt(power/n);if(rms<.006)return null;
+  const rms=Math.sqrt(power/n);if(rms<.0012)return null;
   const lo=Math.max(2,Math.floor(rate/maxHz)),hi=Math.min(Math.ceil(rate/minHz),Math.floor(n/2)-2);
   if(lo>=hi)return null;
   const span=n-hi-1, diff=new Float64Array(hi+1);
@@ -64,7 +64,7 @@ function drawChord(root,name){
 export function initExtraPractice(){
   const tuner=byId('practice-tuner'), trainer=byId('practice-trainer');if(!tuner||!trainer)return;
   const tunerBtn=byId('tuner-start'), tuning=byId('tuner-string'), meter=byId('tuner-meter');
-  let stream=null,micCtx=null,source=null,analyser=null,raf=0,micToken=0,requesting=false,lastFrame=0,history=[],lastString=null;
+  let stream=null,micCtx=null,source=null,analyser=null,monitorGain=null,raf=0,micToken=0,requesting=false,lastFrame=0,history=[],lastString=null;
   function resetPitch(message){
     byId('tuner-frequency').textContent='— Гц';byId('tuner-cents').textContent='—';
     byId('tuner-note').textContent=tuning.value==='auto'?'—':chooseString(110,tuning.value).note;
@@ -73,7 +73,8 @@ export function initExtraPractice(){
   function stopTuner(message='Микрофон выключен'){
     micToken++;requesting=false;if(raf)cancelAnimationFrame(raf);raf=0;
     if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
-    if(source)try{source.disconnect();}catch{}source=null;analyser=null;
+    if(source)try{source.disconnect();}catch{}source=null;if(analyser)try{analyser.disconnect();}catch{}analyser=null;if(monitorGain)try{monitorGain.disconnect();}catch{}monitorGain=null;
+    byId('tuner-level').value=0;byId('practice-extra-button').classList.remove('tool-running');
     if(micCtx)micCtx.close().catch(()=>{});micCtx=null;
     history=[];lastString=null;tunerBtn.textContent='Включить микрофон';resetPitch(message);
   }
@@ -82,8 +83,11 @@ export function initExtraPractice(){
     raf=requestAnimationFrame(frame);
     if(t-lastFrame<110)return;lastFrame=t;
     const data=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(data);
+    let energy=0;for(const sample of data)energy+=sample*sample;const rms=Math.sqrt(energy/data.length);
+    byId('tuner-level').value=Math.min(1,rms*14);
+    if(micCtx.state!=='running'){stopTuner('Обработка звука приостановлена. Включите микрофон снова.');return;}
     const result=detectPitch(data,micCtx.sampleRate);
-    if(!result){history=[];lastString=null;resetPitch('Извлеките одну открытую струну.');return;}
+    if(!result){history=[];lastString=null;resetPitch(rms<.0012?'Сигнал слабый или отсутствует. Поднесите устройство ближе к гитаре.':'Сигнал есть. Извлеките одну струну и приглушите остальные.');return;}
     const nearest=chooseString(result.frequency,tuning.value);
     const diff=centsBetween(result.frequency,nearest.hz);
     if(lastString!==nearest.number){history=[];lastString=nearest.number;}
@@ -100,20 +104,25 @@ export function initExtraPractice(){
   }
   async function startTuner(){
     if(stream||requesting){stopTuner();return;}
-    if(!navigator.mediaDevices?.getUserMedia){resetPitch('Микрофон недоступен. Откройте сайт по HTTPS в Safari.');return;}
+    if(!navigator.mediaDevices?.getUserMedia){resetPitch('Микрофон недоступен. Откройте сайт по HTTPS в обычном браузере Safari или Chrome.');return;}
     document.dispatchEvent(new CustomEvent('guitar:audio-exclusive',{detail:'tuner'}));
     const token=++micToken;requesting=true;tunerBtn.textContent='Отмена';resetPitch('Запрашиваю доступ к микрофону…');
     try{
       const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw Error('Web Audio');
       // Create and resume inside the user gesture, before awaiting permission on iPad.
       const ctx=new AudioCtx();micCtx=ctx;const resumed=ctx.resume().catch(()=>{});
-      const incoming=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+      let incoming;try{incoming=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});}catch(error){if(error.name!=='OverconstrainedError'&&error.name!=='TypeError')throw error;if(token!==micToken)return;incoming=await navigator.mediaDevices.getUserMedia({audio:true,video:false});}
       if(token!==micToken){incoming.getTracks().forEach(t=>t.stop());try{await ctx.close();}catch{}return;}
       stream=incoming;await resumed;if(token!==micToken)return;
+      if(ctx.state!=='running')await ctx.resume();if(token!==micToken)return;
+      if(ctx.state!=='running')throw Error('AudioContext suspended');
       source=ctx.createMediaStreamSource(stream);analyser=ctx.createAnalyser();analyser.fftSize=4096;source.connect(analyser);
+      // Keep the Web Audio graph actively pulled on WebKit; mute the output to avoid feedback.
+      monitorGain=ctx.createGain();monitorGain.gain.value=0;analyser.connect(monitorGain);monitorGain.connect(ctx.destination);
+      byId('practice-extra-button').classList.add('tool-running');
       requesting=false;tunerBtn.textContent='Выключить микрофон';lastFrame=0;resetPitch('Извлеките одну открытую струну.');raf=requestAnimationFrame(frame);
       stream.getTracks().forEach(track=>track.addEventListener('ended',()=>{if(token===micToken)stopTuner('Доступ к микрофону завершён.');}));
-    }catch(e){if(token===micToken)stopTuner(e.name==='NotAllowedError'?'Доступ запрещён. Разрешите микрофон в настройках сайта.':'Не удалось открыть микрофон.');}
+    }catch(e){if(token===micToken)stopTuner(e.name==='NotAllowedError'?'Доступ запрещён. Разрешите микрофон в настройках сайта.':e.name==='NotFoundError'?'Микрофон не найден.':e.name==='NotReadableError'?'Микрофон занят или недоступен. Закройте другие приложения.':'Не удалось открыть микрофон. Откройте сайт в обычном браузере и повторите.');}
   }
   tunerBtn.addEventListener('click',startTuner);
   tuning.addEventListener('change',()=>{history=[];lastString=null;resetPitch(stream?'Извлеките выбранную открытую струну.':'Микрофон выключен');byId('tuner-target').textContent=tuning.value==='auto'?'Стандартный строй · A4 = 440 Гц':'Цель: '+chooseString(110,tuning.value).hz.toFixed(2)+' Гц';});
@@ -151,7 +160,7 @@ export function initExtraPractice(){
     start.textContent=running||pending?'Стоп':'Старт с отсчётом';
     start.hidden=mode.value==='manual';next.hidden=mode.value!=='manual';
     byId('trainer-speed-settings').hidden=mode.value==='manual';
-    byId('practice-extra-button').classList.toggle('tool-running',running);
+    byId('practice-trainer-button').classList.toggle('tool-running',running);
     for(const e of [...slots,mode,bpmInput,beatInput])e.disabled=running||pending;
   }
   function stopTrainer(message=''){
