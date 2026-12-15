@@ -58,24 +58,26 @@ export function initPractice(){
   if(!panel) return;
   const metroButton=byId('practice-metro-button'), timerButton=byId('practice-timer-button');
   const metroPanel=byId('practice-metro'), timerPanel=byId('practice-timer');
-  const extraButton=byId('practice-extra-button');
+  const extraButton=byId('practice-extra-button'), trainerButton=byId('practice-trainer-button');
   const sections={metro:metroPanel,timer:timerPanel,tuner:byId('practice-tuner'),trainer:byId('practice-trainer')};
-  let selected=null, lastExtra='tuner';
+  let selected=null;
   function open(which, toggle=true){
     selected=toggle&&selected===which?null:which;
-    if(selected==='tuner'||selected==='trainer')lastExtra=selected;
     panel.hidden=!selected;
     for(const [name,section] of Object.entries(sections))if(section)section.hidden=selected!==name;
     metroButton.setAttribute('aria-expanded',String(selected==='metro'));
     timerButton.setAttribute('aria-expanded',String(selected==='timer'));
-    if(extraButton)extraButton.setAttribute('aria-expanded',String(selected==='tuner'||selected==='trainer'));
+    if(extraButton)extraButton.setAttribute('aria-expanded',String(selected==='tuner'));
+    if(trainerButton)trainerButton.setAttribute('aria-expanded',String(selected==='trainer'));
+    byId('practice-panel-title').textContent=({metro:'Метроном',timer:'Таймер занятия',tuner:'Тюнер',trainer:'Аккорды'})[selected]||'Практика';
     document.querySelectorAll('[data-practice-tab]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.practiceTab===selected)));
     if(selected==='timer')renderClock(true);
     document.dispatchEvent(new CustomEvent('guitar:practice-panel',{detail:selected}));
   }
   metroButton.addEventListener('click',()=>open('metro'));
   timerButton.addEventListener('click',()=>open('timer'));
-  if(extraButton)extraButton.addEventListener('click',()=>open(lastExtra));
+  if(extraButton)extraButton.addEventListener('click',()=>open('tuner'));
+  if(trainerButton)trainerButton.addEventListener('click',()=>open('trainer'));
   document.querySelectorAll('[data-practice-tab]').forEach(button=>button.addEventListener('click',()=>open(button.dataset.practiceTab,false)));
   byId('practice-close').addEventListener('click',()=>{if(selected)open(selected);});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&selected)open(selected);});
