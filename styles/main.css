@@ -1040,3 +1040,5 @@ select {
  .practice-metro-group .icon-btn { min-width:24px; width:24px; }
  .topbar-right .icon-btn { min-width:30px; width:30px; }
 }
+
+@media(max-width:360px){.practice-metro-group #practice-metro-quick{display:none}.topbar-left .icon-btn{min-width:32px;width:32px}.practice-tools .pill-btn{min-height:44px}.topbar-right{gap:2px}}
