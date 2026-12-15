@@ -37,15 +37,13 @@
         <div class="practice-tools" aria-label="Инструменты занятия">
           <div class="practice-metro-group">
             <button type="button" class="icon-btn" id="practice-metro-quick" aria-label="Запустить метроном" title="Старт / стоп метронома">▶</button>
-            <button type="button" class="pill-btn" id="practice-metro-button" aria-label="Настройки метронома" aria-controls="practice-panel" aria-expanded="false"><span id="practice-bpm-label">60 BPM</span></button>
+            <button type="button" class="pill-btn" id="practice-metro-button" aria-label="Настройки метронома" aria-controls="practice-panel" aria-expanded="false"><span class="metro-caption">Метроном</span> <span id="practice-bpm-label">60 BPM</span></button>
           </div>
-          <button type="button" class="pill-btn" id="practice-timer-button" aria-label="Таймер занятия" aria-controls="practice-panel" aria-expanded="false"><svg class="practice-timer-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M10 2h4M12 13V8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span id="practice-timer-label">00:00</span></button>
-          <button type="button" class="pill-btn practice-extra-button" id="practice-extra-button" aria-label="Тюнер и аккордовые переходы" aria-controls="practice-panel" aria-expanded="false"><span class="practice-extra-wide">Тюнер / Аккорды</span><span class="practice-extra-compact" aria-hidden="true">⋯</span></button>
+          <button type="button" class="pill-btn" id="practice-timer-button" aria-label="Таймер занятия" aria-controls="practice-panel" aria-expanded="false"><svg class="practice-timer-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" stroke="currentColor" stroke-width="2" fill="none"/><path d="M10 2h4M12 13V8" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg><span class="timer-caption">Занятие</span> <span id="practice-timer-label">00:00</span></button>
+          <button type="button" class="pill-btn practice-extra-button" id="practice-extra-button" aria-controls="practice-panel" aria-expanded="false">Тюнер</button>
+          <button type="button" class="pill-btn practice-extra-button" id="practice-trainer-button" aria-controls="practice-panel" aria-expanded="false">Аккорды</button>
         </div>
-        <span class="status-pill" id="offline-status" title="Состояние автономного режима">Онлайн</span>
-        <button type="button" class="pill-btn" id="cache-all-btn" title="Сохранить все разделы для работы без сети">
-          Офлайн
-        </button>
+        
         <button type="button" class="icon-btn" id="theme-toggle" aria-label="Переключить тему" title="Переключить тему">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -57,10 +55,10 @@
 
     <aside class="practice-panel" id="practice-panel" aria-label="Инструменты занятия" hidden>
       <div class="practice-panel-header">
-        <strong>Практика</strong>
+        <strong id="practice-panel-title">Практика</strong>
         <button type="button" class="icon-btn" id="practice-close" aria-label="Свернуть инструменты" title="Свернуть">×</button>
       </div>
-      <nav class="practice-tabs" aria-label="Инструменты"><button type="button" class="pill-btn" data-practice-tab="metro">Метроном</button><button type="button" class="pill-btn" data-practice-tab="timer">Таймер</button><button type="button" class="pill-btn" data-practice-tab="tuner">Тюнер</button><button type="button" class="pill-btn" data-practice-tab="trainer">Аккорды</button></nav>
+      
       <section id="practice-metro" hidden>
         <h2>Метроном</h2>
         <label for="practice-bpm">Темп, BPM (долей в минуту)</label>
@@ -81,7 +79,7 @@
           <button type="button" class="pill-btn" id="practice-tap">Задать темп касаниями</button>
         </div>
         <div class="practice-status" id="practice-metro-state" role="status">Остановлен</div>
-        <p class="practice-note">Можно свернуть панель и продолжить чтение. При уходе со страницы звук останавливается. Учебные метрономы внутри текста работают отдельно; не запускайте оба одновременно.</p>
+        <p class="practice-note">Можно свернуть панель и продолжить чтение. При уходе со страницы звук останавливается. При включении тюнера или ритмического режима аккордов метроном остановится автоматически.</p>
       </section>
       <section id="practice-timer" hidden>
         <h2>Таймер занятия</h2>
@@ -100,7 +98,7 @@
       </section>
       <section id="practice-tuner" hidden>
         <h2>Тюнер гитары</h2>
-        <label for="tuner-string">Открытая струна (от толстой к тонкой)</label>
+        <label for="tuner-string">Какую струну настраиваем?</label>
         <select id="tuner-string">
           <option value="auto">Автоматический выбор ближайшей струны</option>
           <option value="6">6 — E2 · ми · 82,41 Гц</option>
@@ -114,13 +112,13 @@
         <div class="tuner-meter" id="tuner-meter" aria-hidden="true"></div>
         <div class="tuner-scale"><span>−50 · ниже</span><span>0</span><span>выше · +50</span></div>
         <div class="tuner-cents" id="tuner-cents">—</div>
-        <div class="practice-status" id="tuner-status" role="status">Микрофон выключен</div>
+        <label for="tuner-level">Сигнал микрофона</label><meter id="tuner-level" min="0" max="1" value="0" style="width:100%"></meter><div class="practice-status" id="tuner-status" role="status">Микрофон выключен</div>
         <div class="practice-actions"><button class="pill-btn practice-main-action" type="button" id="tuner-start">Включить микрофон</button><button type="button" class="pill-btn" id="tuner-reference">Эталонный звук</button></div>
-        <p class="practice-note">Извлекайте одну открытую струну; остальные приглушите. При заметно расстроенной гитаре выбирайте струну вручную. При большом отклонении проверьте октаву, прежде чем натягивать струну. Допуск индикатора ±5 центов. Микрофон обрабатывается на устройстве, звук не записывается и не отправляется. При закрытии панели микрофон выключается.</p>
+        <p class="practice-note">Извлекайте одну открытую струну; остальные приглушите. При заметно расстроенной гитаре выбирайте струну вручную. При большом отклонении проверьте октаву, прежде чем натягивать струну. Зелёный индикатор — достаточно близко к цели. Микрофон обрабатывается на устройстве, звук не записывается и не отправляется. При закрытии панели микрофон выключается.</p>
       </section>
       <section id="practice-trainer" hidden>
         <h2>Аккордовые переходы</h2>
-        <label>Выберите последовательность</label>
+        <p class="practice-note">Выберите последовательность. Тренажёр показывает следующую постановку, но не оценивает звук.</p>
         <div class="trainer-slots">
           <div><label for="trainer-chord-1">1</label><select id="trainer-chord-1"></select></div>
           <div><label for="trainer-chord-2">2</label><select id="trainer-chord-2"></select></div>
