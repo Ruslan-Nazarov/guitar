@@ -9,8 +9,8 @@
       "md": "content/01-section.md",
       "json": "content/01-section.json",
       "status": "ready",
-      "revision": 2,
-      "updatedAt": "2026-12-15"
+      "revision": 3,
+      "updatedAt": "2026-12-16"
     },
     {
       "id": "section-02",
@@ -19,8 +19,8 @@
       "md": "content/02-section.md",
       "json": "content/02-section.json",
       "status": "ready",
-      "revision": 2,
-      "updatedAt": "2026-12-15"
+      "revision": 3,
+      "updatedAt": "2026-12-16"
     },
     {
       "id": "section-03",
